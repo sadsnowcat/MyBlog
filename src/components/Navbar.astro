@@ -2,7 +2,18 @@
 import Icon from './Icon.astro';
 import { site } from '../config';
 
-const { navbar } = site;
+interface Props {
+  overBanner?: boolean;
+  showReadingBar?: boolean;
+}
+
+const { overBanner = false, showReadingBar = false } = Astro.props;
+const { navbar, author } = site;
+const quickLinks = [
+  { name: '标签', path: '/blog/tags' },
+  { name: '系列', path: '/blog/series' },
+  { name: '年份归档', path: '/blog/archives' },
+];
 const title = navbar.title ?? site.title;
 const isActive = (path: string) => {
   if (path === '/') return Astro.url.pathname === '/';
@@ -10,10 +21,10 @@ const isActive = (path: string) => {
 };
 ---
 
-<header class="fixed inset-x-0 top-0 z-50">
-  <div class="navbar-gradient h-[var(--navbar-height)] w-full border-b border-white/10 shadow-sm backdrop-blur-[10px]">
+<header class:list={['fixed inset-x-0 top-0 z-50', overBanner && 'is-over-banner']} data-navbar>
+  <div class="navbar-gradient h-[var(--navbar-height)] w-full">
     <nav
-      class="mx-auto flex h-full max-w-[var(--navbar-width)] items-center justify-between px-5"
+      class="relative mx-auto flex h-full max-w-[var(--navbar-width)] items-center justify-between px-5"
       aria-label="主导航"
     >
       <!-- 左：站点标题 -->
@@ -27,7 +38,7 @@ const isActive = (path: string) => {
         }
         <a
           href="/"
-          class="truncate font-display text-[1.55rem] font-[520] leading-none text-ink-strong transition-opacity hover:opacity-80"
+          class="navbar-brand truncate font-display text-[1.55rem] font-[520] leading-none transition-colors"
         >
           {title}
         </a>
@@ -43,10 +54,8 @@ const isActive = (path: string) => {
                   <button
                     type="button"
                     class:list={[
-                      'flex items-center gap-1.5 rounded-md px-3 py-2 text-[0.94rem] transition-colors',
-                      isActive(link.path)
-                        ? 'text-ink-strong font-medium'
-                        : 'text-ink-soft hover:text-ink-strong',
+                      'navbar-link flex items-center gap-1.5 rounded-md px-3 py-2 text-[0.94rem] transition-colors',
+                      isActive(link.path) && 'is-active font-medium',
                     ]}
                     aria-haspopup="true"
                   >
@@ -74,10 +83,8 @@ const isActive = (path: string) => {
                 <a
                   href={link.path}
                   class:list={[
-                    'flex items-center gap-1.5 rounded-md px-3 py-2 text-[0.94rem] transition-colors',
-                    isActive(link.path)
-                      ? 'text-ink-strong font-medium'
-                      : 'text-ink-soft hover:text-ink-strong',
+                    'navbar-link flex items-center gap-1.5 rounded-md px-3 py-2 text-[0.94rem] transition-colors',
+                    isActive(link.path) && 'is-active font-medium',
                   ]}
                   target={link.external || /^https?:/.test(link.path) ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
@@ -96,15 +103,22 @@ const isActive = (path: string) => {
       <div class="flex items-center gap-1">
         {
           site.search.enable && (
-            <button
-              type="button"
-              class="icon-btn"
-              data-search-open
-              aria-label="搜索"
-              title="搜索（Ctrl / ⌘ + K）"
-            >
-              <Icon name="search" size={18} />
-            </button>
+            <>
+              <button
+                type="button"
+                class="navbar-search hidden sm:inline-flex"
+                data-search-open
+                aria-label="搜索"
+                title="搜索（Ctrl / ⌘ + K）"
+              >
+                <Icon name="search" size={15} />
+                <span>搜索…</span>
+                <kbd>⌘K</kbd>
+              </button>
+              <button type="button" class="icon-btn sm:hidden" data-search-open aria-label="搜索">
+                <Icon name="search" size={18} />
+              </button>
+            </>
           )
         }
         {
@@ -137,6 +151,7 @@ const isActive = (path: string) => {
         </button>
       </div>
     </nav>
+    {showReadingBar && <div data-reading-bar aria-hidden="true"></div>}
   </div>
 
   <!-- 移动端抽屉 -->
@@ -144,10 +159,11 @@ const isActive = (path: string) => {
     id="mobile-menu"
     class="fixed inset-0 z-40 md:hidden"
     data-mobile-menu
+    inert
   >
     <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" data-menu-close></div>
     <div
-      class="card absolute inset-x-3 top-[calc(var(--navbar-height)+10px)] max-h-[70vh] overflow-y-auto p-2 transition-transform duration-200"
+      class="card absolute inset-x-3 top-[calc(var(--navbar-height)+10px)] max-h-[calc(100dvh-var(--navbar-height)-22px)] overflow-y-auto p-2 transition-transform duration-200"
       role="dialog"
       aria-modal="true"
       aria-label="站点菜单"
@@ -160,18 +176,56 @@ const isActive = (path: string) => {
       </div>
       {
         navbar.links.map((link) => (
-          <a
-            href={link.path}
-            class:list={[
-              'flex items-center gap-3 rounded-md px-4 py-3 text-[0.95rem] transition-colors',
-              isActive(link.path) ? 'text-primary font-medium' : 'text-ink-soft hover:bg-primary/5',
-            ]}
-          >
-            {link.icon && <Icon name={link.icon} size={16} />}
-            {link.name}
-          </a>
+          <div>
+            <a
+              href={link.path}
+              class:list={[
+                'flex items-center gap-3 rounded-md px-4 py-2.5 text-[0.95rem] transition-colors',
+                isActive(link.path) ? 'bg-primary/8 font-medium text-primary' : 'text-ink-soft hover:bg-primary/5',
+              ]}
+              aria-current={isActive(link.path) ? 'page' : undefined}
+              target={link.external || /^https?:/.test(link.path) ? '_blank' : undefined}
+              rel={link.external || /^https?:/.test(link.path) ? 'noopener noreferrer' : undefined}
+            >
+              {link.icon && <Icon name={link.icon} size={16} />}
+              {link.name}
+            </a>
+            {link.submenu?.length ? (
+              <ul class="mb-1 ml-6 border-l border-line pl-2">
+                {link.submenu.map((sub) => (
+                  <li>
+                    <a
+                      href={sub.path}
+                      class:list={[
+                        'block rounded-sm px-3 py-2 text-sm transition-colors hover:bg-primary/5 hover:text-primary',
+                        isActive(sub.path) ? 'font-medium text-primary' : 'text-ink-soft',
+                      ]}
+                      aria-current={isActive(sub.path) ? 'page' : undefined}
+                      target={sub.external || /^https?:/.test(sub.path) ? '_blank' : undefined}
+                      rel={sub.external || /^https?:/.test(sub.path) ? 'noopener noreferrer' : undefined}
+                    >
+                      {sub.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         ))
       }
+      <div class="mt-2 border-t border-line px-3 pb-3 pt-3">
+        <p class="section-label mb-2">快速入口</p>
+        <div class="flex flex-wrap gap-2">
+          {quickLinks.map((link) => <a class="chip" href={link.path}>{link.name}</a>)}
+        </div>
+      </div>
+      <a href="/about" class="flex items-center gap-3 rounded-md bg-surface/60 px-3 py-2.5 hover:bg-primary/8">
+        <img src={author.avatar} alt="" width="36" height="36" class="shrink-0 rounded-full object-cover" loading="lazy" />
+        <span class="min-w-0">
+          <span class="block text-sm font-medium text-ink-strong">{author.name}</span>
+          <span class="block text-xs text-ink-muted">{author.bio}</span>
+        </span>
+      </a>
     </div>
   </div>
 </header>

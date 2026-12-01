@@ -231,11 +231,11 @@ export const site: SiteConfig = {
       { name: '友链', path: '/friends', icon: 'link' },
       { name: '关于', path: '/about', icon: 'user' },
     ],
-    // Catppuccin 的 Peach → Blue；透明度压低，只留一层很淡的色彩倾向
-    color: { left: '#fe640b', right: '#1e66f5', transparency: 20 },
-    colorDark: { left: '#f5a97f', right: '#8aadf4', transparency: 24 },
+    // Catppuccin 的 Mauve → Lavender / Blue；透明度压低，只留一层很淡的色彩倾向
+    color: { left: '#8839ef', right: '#7287fd', transparency: 8 },
+    colorDark: { left: '#c6a0f6', right: '#8aadf4', transparency: 10 },
     search: { enable: true },
-    width: '1200px',
+    width: '1440px',
   },
 
   sidebar: {

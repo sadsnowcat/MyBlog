@@ -179,14 +179,14 @@
     --sidebar-width: 240px;
     --toc-width: 224px;
     --navbar-height: 70px;
-    --navbar-width: 1200px;
+    --navbar-width: 1440px;
     /* 具体色值由 config.ts 注入，这里只是兜底和透明度 */
-    --nav-color-1: var(--ctp-peach);
-    --nav-color-2: var(--ctp-blue);
-    --nav-transparency: 20%;
+    --nav-color-1: var(--ctp-mauve);
+    --nav-color-2: var(--ctp-lavender);
+    --nav-transparency: 8%;
 
     /* 首页大图 */
-    --home-banner-image: url('/images/banner-light.svg');
+    --home-banner-image: url('/images/home-bg-light.webp');
     --home-banner-text-color: var(--ctp-base);
 
     color-scheme: light;
@@ -234,7 +234,7 @@
     --page-glow-1: color-mix(in srgb, var(--ctp-mauve) 12%, transparent);
     --page-glow-2: color-mix(in srgb, var(--ctp-blue) 10%, transparent);
 
-    --home-banner-image: url('/images/banner-dark.svg');
+    --home-banner-image: url('/images/home-bg-dark.webp');
     --home-banner-text-color: var(--ctp-text);
 
     color-scheme: dark;
@@ -384,6 +384,7 @@
       visibility 0.2s ease;
   }
   [data-mobile-menu].is-open {
+    transition-property: opacity;
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
@@ -397,12 +398,27 @@
     transform: none;
   }
 
+  @media (width < 48rem) {
+    body:has([data-mobile-menu].is-open) {
+      overflow: hidden;
+    }
+  }
+
+  .sidebar-link.is-active::before {
+    position: absolute;
+    inset: 25% auto 25% 0;
+    width: 2px;
+    border-radius: 999px;
+    background: var(--primary-color);
+    content: '';
+  }
+
   /* 玻璃卡片：整个主题最核心的视觉单元 */
   .card {
     position: relative;
     background: var(--color-page-translucent);
-    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
   }
@@ -478,16 +494,214 @@
     color: var(--color-ink-strong);
   }
 
-  /* 顶部导航栏背景：左边一种颜色、右边一种颜色 + 透明度。
-     单独再铺一层接近不透明的页面底色 —— 否则首页亮色模式下，
-     背后深色的固定背景图会透上来，深色导航文字直接糊在深色图上看不清。 */
+  /* 顶栏在大图上用暗色渐变衬托白字，离开首屏后切换到磨砂底。 */
   .navbar-gradient {
+    position: relative;
+    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    box-shadow: var(--shadow-sm);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     background-color: color-mix(in srgb, var(--background-color) 90%, transparent);
     background-image: linear-gradient(
       120deg,
-      color-mix(in srgb, var(--nav-color-1) var(--nav-transparency), transparent) 0%,
-      color-mix(in srgb, var(--nav-color-2) var(--nav-transparency), transparent) 100%
+      color-mix(in srgb, var(--nav-color-1) var(--nav-transparency), transparent),
+      color-mix(in srgb, var(--nav-color-2) var(--nav-transparency), transparent)
     );
+    transition:
+      background-color 0.3s ease,
+      background-image 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease,
+      backdrop-filter 0.3s ease,
+      -webkit-backdrop-filter 0.3s ease;
+  }
+
+  .navbar-gradient::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.34), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    content: '';
+  }
+
+  header[data-navbar].is-over-banner .navbar-gradient::before {
+    opacity: 1;
+  }
+
+  .navbar-brand,
+  .navbar-link:is(:hover, :focus-visible, .is-active) {
+    color: var(--color-ink-strong);
+  }
+
+  .navbar-brand:is(:hover, :focus-visible) {
+    color: var(--color-primary);
+  }
+
+  .navbar-link {
+    color: var(--color-ink-soft);
+  }
+
+  .navbar-search {
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 34px;
+    padding: 0.25rem 0.55rem 0.25rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-ink-soft);
+    font-size: 0.8rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .navbar-search kbd {
+    padding-inline: 0.25rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    font-size: 0.68rem;
+  }
+
+  .navbar-search:is(:hover, :focus-visible) {
+    border-color: var(--primary-color);
+    color: var(--color-primary);
+  }
+
+  header[data-navbar].is-over-banner .navbar-gradient {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  header[data-navbar].is-over-banner nav :is(.navbar-brand, .navbar-link, .icon-btn) {
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  header[data-navbar].is-over-banner nav :is(.navbar-brand, .navbar-link, .icon-btn):is(:hover, :focus-visible, .is-active) {
+    color: #fff;
+  }
+
+  header[data-navbar].is-over-banner nav .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  header[data-navbar].is-over-banner .navbar-search {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  header[data-navbar].is-over-banner .navbar-search kbd {
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow: none;
+  }
+
+  header[data-navbar].is-over-banner .navbar-search:is(:hover, :focus-visible) {
+    border-color: rgba(255, 255, 255, 0.56);
+    color: #fff;
+  }
+
+  [data-reading-bar] {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary-color), var(--ctp-blue));
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .search-mark {
+    border-radius: 0.2em;
+    background: color-mix(in srgb, var(--primary-color) 17%, transparent);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .icon-btn.back-to-top,
+  .icon-btn.mobile-toc-trigger {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  .back-to-top {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease, color 0.2s ease;
+  }
+
+  .back-to-top.is-visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .back-to-top :is(.back-to-top-percent, .back-to-top-arrow) {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s ease;
+  }
+
+  .back-to-top-percent {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .back-to-top[data-progress-ring] .back-to-top-arrow,
+  .back-to-top[data-progress-ring]:is(:hover, :focus-visible) .back-to-top-percent {
+    opacity: 0;
+  }
+
+  .back-to-top[data-progress-ring]:is(:hover, :focus-visible) .back-to-top-arrow {
+    opacity: 1;
+  }
+
+  [data-side-tools]:not(:has(.back-to-top.is-visible)) .mobile-toc-trigger {
+    position: absolute;
+    bottom: 0;
+  }
+
+  body:has([data-mobile-toc-drawer][open]) {
+    overflow: hidden;
+  }
+
+  .mobile-toc-drawer {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, 36rem);
+    max-width: none;
+    margin-inline: auto;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .mobile-toc-drawer::backdrop {
+    background: rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-toc-drawer[open] > .mobile-toc-panel {
+      animation: fade-up 0.22s var(--ease-out-soft) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .navbar-gradient,
+    .navbar-gradient::before,
+    .back-to-top,
+    .back-to-top :is(.back-to-top-percent, .back-to-top-arrow) {
+      transition: none;
+    }
   }
 
   /* 首页 fixed 模式：整页背后铺一张固定背景图 */
@@ -534,8 +748,8 @@
   /* fixed 模式下页脚给一个半透明底，保证文字在虚化背景上可读 */
   body.has-fixed-banner footer {
     background-color: var(--color-page-translucent);
-    backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -626,4 +840,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+body.solid [data-side-tools] .icon-btn.card {
+  border-radius: 50%;
 }

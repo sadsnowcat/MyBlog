@@ -6,7 +6,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
 import Copyright from '../../components/Copyright.astro';
 import PostNav from '../../components/PostNav.astro';
-import PostCard from '../../components/PostCard.astro';
 import Icon from '../../components/Icon.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import {
@@ -54,7 +53,7 @@ const allPosts = await getPosts();
 const tagCount = collectTerms(allPosts, 'tags').length;
 const categoryCount = collectTerms(allPosts, 'categories').length;
 const seriesList = seriesOfPost(post, allPosts);
-// 移动端没有右侧栏，目录折叠在正文上方
+// 窄屏使用浮动目录，和右栏使用同一组标题
 const mobileToc = headings.filter(
   (heading) => heading.depth >= 2 && heading.depth <= site.post.toc.maxDepth,
 );
@@ -120,26 +119,6 @@ const mobileToc = headings.filter(
               <a class="p-tag" href={`/blog/tags/${slugify(tag)}/`}>#{tag}</a>
             ))}
           </div>
-
-          {
-            site.post.toc.enable && mobileToc.length > 1 && (
-              <details class="mt-6 rounded-md border border-line bg-surface/40 px-4 py-3 xl:hidden">
-                <summary class="flex cursor-pointer items-center gap-1.5 text-[0.84rem] text-ink-soft">
-                  <Icon name="list" size={14} />
-                  目录
-                </summary>
-                <ul class="mt-3 flex flex-col gap-1.5 text-[0.84rem]">
-                  {mobileToc.map((heading) => (
-                    <li style={`padding-left: ${(heading.depth - 2) * 14}px`}>
-                      <a href={`#${heading.slug}`} class="text-ink-muted transition-colors hover:text-primary">
-                        {heading.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )
-          }
         </div>
 
         <div class="markdown-body px-6 pb-8 sm:px-10">
@@ -153,10 +132,10 @@ const mobileToc = headings.filter(
       </article>
 
       <aside class="sticky top-[calc(var(--navbar-height)+20px)] hidden self-start xl:block">
-        <div class="flex flex-col gap-4">
+        <div class="flex max-h-[calc(100dvh-var(--navbar-height)-40px)] flex-col gap-4">
           {
             seriesList.slice(0, 1).map((series) => (
-              <div class="card p-4">
+              <div class="card max-h-[40dvh] shrink-0 overflow-y-auto p-4">
                 <p class="section-label mb-1">系列</p>
                 <a
                   class="mb-2 block font-display text-[0.95rem] text-ink transition-colors hover:text-primary"
@@ -189,26 +168,6 @@ const mobileToc = headings.filter(
           }
 
           <Toc headings={headings} />
-
-          {
-            related.length > 0 && (
-              <div class="card p-4">
-                <p class="section-label mb-2">相关文章</p>
-                <ul class="flex flex-col gap-2">
-                  {related.slice(0, 3).map((item) => (
-                    <li>
-                      <a
-                        href={postPath(item)}
-                        class="line-clamp-2 text-[0.82rem] leading-snug text-ink-muted transition-colors hover:text-primary"
-                      >
-                        {item.data.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          }
         </div>
       </aside>
     </div>
@@ -219,11 +178,57 @@ const mobileToc = headings.filter(
           <h2 class="mb-4 font-display text-lg font-semibold text-ink-strong">继续阅读</h2>
           <ul class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {related.map((item, index) => (
-              <PostCard post={item} index={index} />
+              <li>
+                <a class="card p-related-card" href={postPath(item)}>
+                  <p class="p-kicker">{String(index + 1).padStart(2, '0')} · {item.data.categories[0] ?? site.blog.kicker}</p>
+                  <h3>{item.data.title}</h3>
+                  <p class="p-meta">
+                    <span class="p-meta-item">
+                      <Icon name="calendar" size={13} />
+                      <time datetime={item.data.date.toISOString()}>{formatDate(item.data.date, 'YYYY-MM-DD', site.lang)}</time>
+                    </span>
+                    <span class="p-meta-item">
+                      <Icon name="clock" size={13} />
+                      约 {readingTime(item.body ?? '')} 分钟
+                    </span>
+                  </p>
+                  <p class="p-excerpt">{postExcerpt(item, site.home.excerptLength)}</p>
+                </a>
+              </li>
             ))}
           </ul>
         </section>
       )
     }
   </div>
+  <Fragment slot="mobile-tools">
+    {site.post.toc.enable && mobileToc.length > 1 && (
+      <>
+        <button
+          type="button"
+          class="icon-btn card mobile-toc-trigger xl:hidden"
+          data-mobile-toc-open
+          aria-label="打开文章目录"
+          aria-haspopup="dialog"
+          aria-controls="mobile-toc"
+          aria-expanded="false"
+        >
+          <Icon name="list" size={18} />
+        </button>
+        <dialog id="mobile-toc" class="mobile-toc-drawer xl:hidden" data-mobile-toc-drawer aria-labelledby="mobile-toc-title">
+          <div class="card mobile-toc-panel">
+            <div class="flex items-center justify-between border-b border-line px-4 py-2">
+              <h2 id="mobile-toc-title" class="font-display font-semibold text-ink-strong">文章目录</h2>
+              <form method="dialog">
+                <button type="submit" class="icon-btn" aria-label="关闭文章目录">
+                  <Icon name="close" size={18} />
+                </button>
+              </form>
+            </div>
+            <Toc headings={mobileToc} mobile />
+          </div>
+        </dialog>
+      </>
+    )}
+  </Fragment>
 </BaseLayout>

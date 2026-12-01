@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    版式沿用 Navfolio 的档案式排版（等宽小标、超大中文标题、编号列表、
    椭圆轨道标签云），但容器换成不透明的纯色卡片 + 阴影：
-   首页是半透明玻璃卡片，内容页是实心卡片，两者靠 body.solid 隔离。
+   固定大图首页在实心卡片基础上加磨砂玻璃，内页继续使用不透明的底色。
    ========================================================================== */
 
 /* ---------------------------------------------------------------- 变量 */
@@ -31,7 +31,7 @@ body.solid {
   --surface-shadow-hover:
     0 2px 6px rgba(76, 79, 105, 0.08), 0 22px 42px -20px rgba(76, 79, 105, 0.32);
 
-  --p-shell: 1168px;
+  --p-shell: 1240px;
   --p-gutter: 32px;
   --p-font-heading: var(--font-display);
   --p-font-body: var(--font-sans);
@@ -239,6 +239,7 @@ body.solid {
 }
 
 .p-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
   gap: 28px;
@@ -319,7 +320,26 @@ body.solid {
   transition: color 0.2s ease;
 }
 
-.p-row:hover .p-row-title a {
+.p-row-title a::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  content: '';
+}
+
+.p-row-title a:focus-visible::after {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
+}
+
+.p-row :is(.p-tag, .p-thumb) {
+  position: relative;
+  z-index: 2;
+}
+
+.p-row:hover .p-row-title a,
+.p-row-title a:focus-visible {
   color: var(--paper-accent);
 }
 
@@ -396,6 +416,7 @@ body.solid {
   background: var(--paper-surface-muted);
   filter: saturate(0.86) contrast(0.98);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  transition: filter 0.25s ease;
 }
 
 .p-thumb img {
@@ -403,6 +424,17 @@ body.solid {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.3s var(--ease-out-soft);
+}
+
+.p-row:hover .p-thumb {
+  filter: saturate(1) contrast(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p-row:hover .p-thumb img {
+    transform: scale(1.04);
+  }
 }
 
 /* ---------------------------------------------------------------- 分页 */
@@ -629,8 +661,63 @@ body.solid .card {
   border: 1px solid var(--paper-line);
   border-radius: var(--radius-lg);
   box-shadow: var(--surface-shadow);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 固定大图只在首页的卡片底色下透出。 */
+body.has-fixed-banner.solid {
+  --home-card-opacity: 84%;
+  --home-card-border: 45%;
+}
+
+.dark body.has-fixed-banner.solid {
+  --home-card-opacity: 80%;
+  --home-card-border: 12%;
+}
+
+body.has-fixed-banner.solid :is(.p-row, .card) {
+  background: color-mix(in srgb, var(--ctp-base) var(--home-card-opacity), transparent);
+  border-color: color-mix(in srgb, white var(--home-card-border), var(--paper-line));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+body.has-fixed-banner.solid .p-row:hover {
+  border-color: color-mix(in srgb, var(--paper-accent) 24%, var(--paper-line));
+}
+
+body.solid .p-related-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 1.25rem;
+  transition: border-color 0.2s ease, box-shadow 0.25s var(--ease-out-soft), transform 0.25s var(--ease-out-soft);
+}
+
+.p-related-card h3 {
+  margin: 0;
+  color: var(--paper-ink);
+  font-family: var(--p-font-heading);
+  font-size: 1.2rem;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+body.solid .p-related-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--paper-accent) 28%, var(--paper-line));
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.p-related-card:is(:hover, :focus-visible) h3 {
+  color: var(--paper-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.solid .p-related-card:hover {
+    transform: translateY(-3px);
+  }
 }
 
 body.solid .chip {

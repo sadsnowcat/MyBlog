@@ -80,7 +80,7 @@ const cssVars = `
       跳到正文
     </a>
 
-    <Navbar />
+    <Navbar overBanner={fixedBanner} showReadingBar={type === 'article'} />
 
     <main id="main-content" class="flex-1">
       <slot />
@@ -88,7 +88,9 @@ const cssVars = `
 
     <Footer />
     <SearchDialog />
-    <BackToTop />
+    <BackToTop>
+      <slot name="mobile-tools" />
+    </BackToTop>
 
     <script>
       import '../scripts/site';

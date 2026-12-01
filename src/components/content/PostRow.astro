@@ -2,7 +2,7 @@
 import Icon from '../Icon.astro';
 import { site } from '../../config';
 import { postExcerpt, postPath, type Post } from '../../lib/posts';
-import { formatDate, slugify } from '../../lib/utils';
+import { formatDate, readingTime, slugify } from '../../lib/utils';
 
 interface Props {
   post: Post;
@@ -39,6 +39,10 @@ const excerpt = postExcerpt(post, site.home.excerptLength);
         <span class="p-meta-item">
           <Icon name="calendar" size={13} />
           <time datetime={data.date.toISOString()}>{formatDate(data.date, 'YYYY-MM-DD', site.lang)}</time>
+        </span>
+        <span class="p-meta-item">
+          <Icon name="clock" size={13} />
+          约 {readingTime(post.body ?? '')} 分钟
         </span>
         {
           data.categories.length > 0 && (
