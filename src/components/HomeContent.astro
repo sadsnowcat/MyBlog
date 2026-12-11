@@ -20,7 +20,7 @@ const categories = collectTerms(allPosts, 'categories');
 const sidebarLeft = site.sidebar.position === 'left';
 ---
 
-<section class="content-container-wide relative z-10 pb-4 pt-10">
+<section id="home-content" class="content-container-wide relative z-10 scroll-mt-[var(--navbar-height)] pb-4 pt-10">
   <div
     class:list={['flex flex-col gap-6', site.sidebar.enable && 'lg:grid lg:gap-6']}
     style={site.sidebar.enable ? `grid-template-columns: var(--sidebar-width) minmax(0, 1fr)` : undefined}

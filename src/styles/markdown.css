@@ -67,18 +67,30 @@
   color: var(--color-ink-soft);
 }
 
-/* 标题旁的锚点链接（由 rehype 自动生成的 id 驱动，这里只做视觉） */
+/* 标题旁的锚点链接（点击复制该小节链接） */
 .markdown-body .heading-anchor {
-  margin-left: 0.4em;
+  display: inline-block;
+  margin-left: 0.35em;
   color: var(--color-ink-faint);
+  text-decoration: none;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, color 0.2s ease;
   font-size: 0.8em;
+  font-weight: 500;
+  vertical-align: baseline;
 }
 .markdown-body h2:hover .heading-anchor,
 .markdown-body h3:hover .heading-anchor,
-.markdown-body h4:hover .heading-anchor {
+.markdown-body h4:hover .heading-anchor,
+.markdown-body .heading-anchor:focus-visible,
+.markdown-body .heading-anchor[data-copied='true'] {
   opacity: 1;
+}
+.markdown-body .heading-anchor:hover {
+  color: var(--color-primary);
+}
+.markdown-body .heading-anchor[data-copied='true'] {
+  color: var(--ctp-green, var(--color-primary));
 }
 
 /* 加粗只加粗、不上色（保持正文文字色，避免正文变成“彩色标题 + 彩色重点”） */

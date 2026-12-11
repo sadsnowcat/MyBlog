@@ -16,6 +16,8 @@ interface Props {
   type?: 'website' | 'article';
   noindex?: boolean;
   publishedTime?: string;
+  modifiedTime?: string;
+  tags?: string[];
   /** 内容页风格：实心悬浮卡片（/blog、/about、/friends 等使用） */
   solid?: boolean;
   /** 首页大图使用 fixed 模式：需要给 body 打标记，让卡片更不透明 */
@@ -29,6 +31,8 @@ const {
   type = 'website',
   noindex = false,
   publishedTime,
+  modifiedTime,
+  tags,
   solid = false,
   fixedBanner = false,
 } = Astro.props;
@@ -64,7 +68,16 @@ const cssVars = `
 <!doctype html>
 <html lang={site.lang} data-theme={site.colors.defaultMode}>
   <head>
-    <BaseHead title={title} description={description} image={image} type={type} noindex={noindex} publishedTime={publishedTime} />
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      type={type}
+      noindex={noindex}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      tags={tags}
+    />
 
     <!-- 原生 View Transitions：取代原主题的 swup / pjax -->
     <ClientRouter />

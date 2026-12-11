@@ -65,6 +65,8 @@ const mobileToc = headings.filter(
   image={cover}
   type="article"
   publishedTime={post.data.date.toISOString()}
+  modifiedTime={post.data.updated?.toISOString()}
+  tags={post.data.tags}
   solid
 >
   <div class="content-container-wide page-shell">

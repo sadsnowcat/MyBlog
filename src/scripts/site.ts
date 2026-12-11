@@ -14,6 +14,14 @@ const html = document.documentElement;
  * 导致上一页加的 .dark 丢失（看起来像"切页后变回浅色"）。
  * 在交换发生前，把当前主题写到即将生效的文档上。
  */
+const THEME_COLOR_DARK = '#24273a';
+const THEME_COLOR_LIGHT = '#eff1f5';
+
+function syncThemeColorMeta(doc: Document, isDark: boolean) {
+  const meta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) meta.content = isDark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT;
+}
+
 function syncThemeBeforeSwap() {
   document.addEventListener('astro:before-swap', (event) => {
     const next = (event as unknown as { newDocument?: Document }).newDocument;
@@ -21,6 +29,7 @@ function syncThemeBeforeSwap() {
     const isDark = document.documentElement.classList.contains('dark');
     next.documentElement.classList.toggle('dark', isDark);
     next.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    syncThemeColorMeta(next, isDark);
   });
 }
 syncThemeBeforeSwap();
@@ -39,6 +48,7 @@ function bindThemeToggle() {
       const dark = html.classList.toggle('dark');
       const mode = dark ? 'dark' : 'light';
       html.dataset.theme = mode;
+      syncThemeColorMeta(document, dark);
       try {
         localStorage.setItem('theme', mode);
       } catch {
@@ -708,12 +718,52 @@ function bindScroll() {
   }
 }
 
+/* ----------------------------------------------------------- 标题锚点复制 */
+function bindHeadingAnchors() {
+  document.querySelectorAll<HTMLElement>('.markdown-body :is(h2, h3, h4)[id]').forEach((heading) => {
+    if (heading.querySelector('.heading-anchor')) return;
+    const id = heading.id;
+    if (!id) return;
+
+    const anchor = document.createElement('a');
+    anchor.className = 'heading-anchor';
+    anchor.href = `#${encodeURIComponent(id)}`;
+    anchor.textContent = '#';
+    anchor.setAttribute('aria-label', '复制章节链接');
+    anchor.title = '复制章节链接';
+
+    let resetTimer = 0;
+    anchor.addEventListener('click', async (event) => {
+      event.preventDefault();
+      const url = new URL(window.location.href);
+      url.hash = encodeURIComponent(id);
+      window.history.replaceState(null, '', url);
+      const ok = await copyText(url.href);
+      window.clearTimeout(resetTimer);
+      anchor.textContent = ok ? '✓' : '#';
+      const label = ok ? '已复制章节链接' : '复制失败';
+      anchor.setAttribute('aria-label', label);
+      anchor.title = label;
+      anchor.dataset.copied = String(ok);
+      resetTimer = window.setTimeout(() => {
+        anchor.textContent = '#';
+        anchor.setAttribute('aria-label', '复制章节链接');
+        anchor.title = '复制章节链接';
+        delete anchor.dataset.copied;
+      }, 1400);
+    });
+
+    heading.append(anchor);
+  });
+}
+
 /* ------------------------------------------------------------------ 启动 */
 function init() {
   bindThemeToggle();
   bindMobileMenu();
   bindMobileToc();
   bindTyping();
+  bindHeadingAnchors();
   bindCodeBlocks();
   bindTables();
   bindImageViewer();
